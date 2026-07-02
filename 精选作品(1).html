@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta charset="utf-8">
+		<title>精选作品</title>
+		<style type="text/css">
+			/* ========== 基础重置 ========== */
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				background-image: url("img/背景图.jpg");
+				background-repeat: no-repeat;
+				background-size: cover;
+				background-attachment: fixed;
+				min-height: 100vh;
+				font-family: 'Microsoft YaHei', '微软雅黑', 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+				color: #5a3e36;
+				overflow-x: hidden;
+				padding-bottom: 60px;
+			}
+
+			/* ========== 页面标题 ========== */
+			.page-title {
+				text-align: center;
+				color: hotpink;
+				font-size: 28px;
+				padding: 50px 20px 10px;
+				letter-spacing: 6px;
+				text-shadow: 1px 1px 3px rgba(255, 182, 193, 0.6);
+			}
+
+			/* ========== 导航栏 ========== */
+			.nav {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				gap: 50px;
+				padding: 18px 20px 30px;
+				list-style: none;
+				flex-wrap: wrap;
+			}
+
+			.nav li a {
+				text-decoration: none;
+				color: #c0607e;
+				font-size: 17px;
+				font-weight: 600;
+				padding: 8px 16px;
+				border-radius: 20px;
+				transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+				position: relative;
+			}
+
+			.nav li a:hover {
+				transform: translateY(-5px);
+				color: #fff;
+				background: linear-gradient(135deg, #ff6b9d, #ff9a9e);
+				box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+			}
+
+			/* ========== 作品展示区 ========== */
+			.works-wrap {
+				max-width: 780px;
+				margin: 0 auto;
+				padding: 0 30px;
+			}
+
+			/* ========== 作品卡片 ========== */
+			.work-card {
+				background-color: rgba(255, 245, 248, 0.82);
+				border-radius: 24px;
+				overflow: hidden;
+				margin-bottom: 50px;
+				box-shadow:
+					0 4px 16px rgba(255, 160, 180, 0.18),
+					0 1px 3px rgba(255, 130, 160, 0.1);
+				transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+				opacity: 0;
+				transform: translateY(50px);
+			}
+
+			/* 动画③：页面加载时卡片依次从下方弹入 */
+			.work-card.pop-in {
+				animation: popInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+			}
+
+			@keyframes popInUp {
+				0% {
+					opacity: 0;
+					transform: translateY(50px) scale(0.97);
+				}
+				60% {
+					opacity: 1;
+					transform: translateY(-6px) scale(1.01);
+				}
+				100% {
+					opacity: 1;
+					transform: translateY(0) scale(1);
+				}
+			}
+
+			.delay-1 { animation-delay: 0.2s; }
+			.delay-2 { animation-delay: 0.55s; }
+			.delay-3 { animation-delay: 0.9s; }
+			.delay-4 { animation-delay: 1.25s; }
+			.delay-5 { animation-delay: 1.6s; }
+			.delay-6 { animation-delay: 1.95s; }
+
+			/* 动画②：鼠标悬浮卡片微微上浮 + 阴影加深 */
+			.work-card:hover {
+				transform: translateY(-8px) scale(1.008);
+				box-shadow:
+					0 16px 40px rgba(255, 140, 170, 0.3),
+					0 4px 12px rgba(255, 120, 150, 0.15);
+			}
+
+			/* 卡片图片区 */
+			.work-card .card-img {
+				width: 100%;
+				display: block;
+				border-bottom: 3px solid rgba(255, 200, 215, 0.4);
+			}
+
+			/* 卡片文字区 */
+			.work-card .card-text {
+				padding: 32px 38px 36px;
+				line-height: 2.1;
+				font-size: 15.5px;
+				color: #5a3e36;
+				text-indent: 2em;
+			}
+
+			/* 卡片序号标签 */
+			.work-card .card-tag {
+				display: inline-block;
+				background: linear-gradient(135deg, #ff9a9e, #fecfef);
+				color: #fff;
+				font-size: 13px;
+				font-weight: 600;
+				padding: 5px 16px;
+				border-radius: 20px;
+				margin-bottom: 16px;
+				letter-spacing: 2px;
+				text-indent: 0;
+			}
+
+			/* ========== 页脚 ========== */
+			.top {
+				text-align: center;
+				padding: 40px 20px 30px;
+				color: #c0607e;
+				font-size: 13px;
+				letter-spacing: 1px;
+				line-height: 1.8;
+			}
+
+			/* ========== 星星 & 泡泡浮动装饰 ========== */
+			.stars-container {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+				z-index: 0;
+				overflow: hidden;
+			}
+
+			@keyframes floatStar {
+				0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+				25%      { transform: translateY(-18px) rotate(10deg); opacity: 1; }
+				50%      { transform: translateY(-8px) rotate(-5deg); opacity: 0.8; }
+				75%      { transform: translateY(-22px) rotate(8deg); opacity: 1; }
+			}
+
+			@keyframes floatBubble {
+				0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+				30%      { transform: translateY(-25px) scale(1.05); opacity: 0.7; }
+				60%      { transform: translateY(-10px) scale(0.95); opacity: 0.6; }
+				80%      { transform: translateY(-30px) scale(1.02); opacity: 0.7; }
+			}
+
+			.star {
+				position: absolute;
+				font-size: 18px;
+				animation: floatStar ease-in-out infinite;
+				pointer-events: none;
+			}
+
+			.bubble {
+				position: absolute;
+				border-radius: 50%;
+				animation: floatBubble ease-in-out infinite;
+				pointer-events: none;
+			}
+
+			/* ========== 页面内容层级 ========== */
+			.page-content {
+				position: relative;
+				z-index: 1;
+			}
+
+			/* ========== 响应式 ========== */
+			@media screen and (max-width: 768px) {
+				.page-title {
+					font-size: 22px;
+					padding: 30px 15px 10px;
+					letter-spacing: 3px;
+				}
+				.nav {
+					gap: 18px;
+					padding: 12px 10px 20px;
+				}
+				.nav li a {
+					font-size: 14px;
+					padding: 6px 12px;
+				}
+				.works-wrap {
+					padding: 0 15px;
+				}
+				.work-card {
+					margin-bottom: 30px;
+					border-radius: 18px;
+				}
+				.work-card .card-text {
+					padding: 22px 20px 26px;
+					font-size: 14.5px;
+					line-height: 2;
+				}
+			}
+		</style>
+	</head>
+	<body>
+
+		<!-- 星星 & 泡泡装饰容器 -->
+		<div class="stars-container" id="starsContainer"></div>
+
+		<!-- 页面主体内容 -->
+		<div class="page-content">
+
+			<p class="page-title"><strong>精选作品</strong></p>
+
+			<ul class="nav">
+				<li><a href="关于我.html">关于我</a></li>
+				<li><a href="精选作品.html">精选作品</a></li>
+				<li><a href="思考笔记.html">思考笔记</a></li>
+				<li><a href="联系我.html">联系我</a></li>
+			</ul>
+
+			<div class="works-wrap">
+
+				<!-- 作品一 -->
+				<div class="work-card pop-in delay-1">
+					<img class="card-img" src="img/第二作品.png" alt="济宁主题PS版式设计" />
+					<div class="card-text">
+						<span class="card-tag">作品一 · 济宁主题</span>
+						<p>这是我以家乡济宁为主题创作的PS版式设计作品。我以济宁古建摄影与水墨书法为核心素材，通过PS的剪切蒙版功能，将"济宁"二字的书法笔触与古建筑图像进行融合，打造出撕裂纸般的创意视觉效果，让传统文字与实景画面相互渗透。同时，我通过调整图层样式、叠加诗句与印章元素，搭配暖棕色调的色彩分级，平衡了书法的柔美与古建筑的厚重感，用图文穿插的版式传递出济宁"孔孟之乡"的历史底蕴，也展现了我对PS软件基础操作与创意版式设计的掌握。</p>
+					</div>
+				</div>
+
+				<!-- 作品二 -->
+				<div class="work-card pop-in delay-2">
+					<img class="card-img" src="img/作品.png" alt="电影《一一》跨页版式设计" />
+					<div class="card-text">
+						<span class="card-tag">作品二 · 电影版式</span>
+						<p>这是我关于电影《一一》的跨页版式设计。整体以电影里温暖的米棕色调为基底，搭配鲜明的黄色块作为视觉重点，既呼应了主角洋洋的标志性黄T恤，也让画面层次更清晰。左侧以洋洋的特写镜头为主视觉，搭配他天台独白的文字解析，聚焦"成长与老去"的主题；右侧通过分镜截图，串联起电影里的关键意象，比如父子对话、镜子反射的镜头，来解读影片中"影像与记忆"的表达。下方的文字与台词节选，进一步拆解了镜子意象、摄影镜头的作用，展现了电影里对生活、时间的细腻观察。整个版式参考了电影本身的叙事节奏，用图文穿插的方式，还原了影片安静却有力量的氛围，也体现了我对这部作品的理解与再设计。</p>
+					</div>
+				</div>
+
+			</div>
+
+			<footer class="top">
+				2025张淑玉 &nbsp;|&nbsp; 视觉传达交互设计 &nbsp;|&nbsp; 山东文化艺术职业学院 &nbsp;·&nbsp; 作品集个人简介 &nbsp;|&nbsp; 保持创造，持续迭代<br/>
+				@2026个人作品集
+			</footer>
+
+		</div>
+
+		<script>
+			// ========== 动态生成星星和泡泡 ==========
+			(function () {
+				var container = document.getElementById('starsContainer');
+				var starChars = ['✦', '✧', '⋆', '★', '☆', '✶', '✷'];
+				var bubbleColors = [
+					'rgba(255,182,193,0.35)',
+					'rgba(255,192,203,0.3)',
+					'rgba(255,160,180,0.25)',
+					'rgba(255,218,233,0.4)',
+					'rgba(255,140,170,0.2)'
+				];
+
+				for (var i = 0; i < 18; i++) {
+					var star = document.createElement('span');
+					star.className = 'star';
+					star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+					star.style.left = Math.random() * 100 + '%';
+					star.style.top = Math.random() * 100 + '%';
+					star.style.fontSize = (12 + Math.random() * 16) + 'px';
+					star.style.color = 'rgba(255,150,180,' + (0.4 + Math.random() * 0.4) + ')';
+					star.style.animationDuration = (3 + Math.random() * 4) + 's';
+					star.style.animationDelay = (Math.random() * 5) + 's';
+					container.appendChild(star);
+				}
+
+				for (var j = 0; j < 12; j++) {
+					var bubble = document.createElement('div');
+					bubble.className = 'bubble';
+					var size = 10 + Math.random() * 30;
+					bubble.style.width = size + 'px';
+					bubble.style.height = size + 'px';
+					bubble.style.left = Math.random() * 100 + '%';
+					bubble.style.top = Math.random() * 100 + '%';
+					bubble.style.backgroundColor = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+					bubble.style.animationDuration = (4 + Math.random() * 5) + 's';
+					bubble.style.animationDelay = (Math.random() * 6) + 's';
+					container.appendChild(bubble);
+				}
+			})();
+		</script>
+
+	</body>
+</html>

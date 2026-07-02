@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+		<meta charset="utf-8" />
+		<title>个人作品集</title>
+		<style type="text/css">
+			/* ========== 基础重置 ========== */
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				background-image: url("img/背景图.jpg");
+				background-repeat: no-repeat;
+				background-size: cover;
+				background-attachment: fixed;
+				min-height: 100vh;
+				font-family: 'Microsoft YaHei', '微软雅黑', 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+				color: #5a3e36;
+				overflow-x: hidden;
+			}
+
+			/* ========== 欢迎标题 ========== */
+			.div {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				color: hotpink;
+				font-size: 26px;
+				padding: 40px 20px 20px;
+				letter-spacing: 4px;
+				text-shadow: 1px 1px 3px rgba(255, 182, 193, 0.6);
+			}
+
+			/* ========== 导航栏 ========== */
+			.nav {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				gap: 50px;
+				padding: 18px 20px;
+				list-style: none;
+				flex-wrap: wrap;
+			}
+
+			.nav li a {
+				text-decoration: none;
+				color: #c0607e;
+				font-size: 18px;
+				font-weight: 600;
+				padding: 8px 16px;
+				border-radius: 20px;
+				transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+				position: relative;
+			}
+
+			/* 动画①：导航鼠标悬浮上浮变色 */
+			.nav li a:hover {
+				transform: translateY(-6px);
+				color: #fff;
+				background: linear-gradient(135deg, #ff6b9d, #ff9a9e);
+				box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+			}
+
+			/* ========== 正文内容框 ========== */
+			#box {
+				max-width: 700px;
+				margin: 30px auto;
+				padding: 40px 35px;
+				background-color: rgba(255, 240, 245, 0.75);
+				border-radius: 20px;
+				line-height: 2;
+				font-size: 16px;
+				color: #5a3e36;
+				text-indent: 2em;
+				box-shadow: 0 4px 15px rgba(255, 182, 193, 0.3);
+			}
+
+			#box p {
+				margin-bottom: 18px;
+			}
+
+			#box p:last-child {
+				margin-bottom: 0;
+			}
+
+			/* 动画③：正文淡入显示 */
+			@keyframes fadeInUp {
+				from {
+					opacity: 0;
+					transform: translateY(30px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			.fade-in {
+				opacity: 0;
+				animation: fadeInUp 1.2s ease-out forwards;
+			}
+
+			.fade-in-delay-1 { animation-delay: 0.3s; }
+			.fade-in-delay-2 { animation-delay: 0.6s; }
+			.fade-in-delay-3 { animation-delay: 0.9s; }
+
+			/* ========== 页脚 ========== */
+			.top {
+				text-align: center;
+				padding: 30px 20px;
+				margin-top: 40px;
+				color: #c0607e;
+				font-size: 13px;
+				letter-spacing: 1px;
+				line-height: 1.8;
+			}
+
+			/* ========== 星星 & 泡泡浮动装饰 ========== */
+			.stars-container {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+				z-index: 0;
+				overflow: hidden;
+			}
+
+			/* 动画②：星星缓慢上下浮动 */
+			@keyframes floatStar {
+				0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+				25%      { transform: translateY(-18px) rotate(10deg); opacity: 1; }
+				50%      { transform: translateY(-8px) rotate(-5deg); opacity: 0.8; }
+				75%      { transform: translateY(-22px) rotate(8deg); opacity: 1; }
+			}
+
+			/* 动画②：泡泡缓慢上下浮动 */
+			@keyframes floatBubble {
+				0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+				30%      { transform: translateY(-25px) scale(1.05); opacity: 0.7; }
+				60%      { transform: translateY(-10px) scale(0.95); opacity: 0.6; }
+				80%      { transform: translateY(-30px) scale(1.02); opacity: 0.7; }
+			}
+
+			.star {
+				position: absolute;
+				font-size: 18px;
+				animation: floatStar ease-in-out infinite;
+				pointer-events: none;
+			}
+
+			.bubble {
+				position: absolute;
+				border-radius: 50%;
+				animation: floatBubble ease-in-out infinite;
+				pointer-events: none;
+			}
+
+			/* ========== 页面内容层级 ========== */
+			.page-content {
+				position: relative;
+				z-index: 1;
+			}
+
+			/* ========== 响应式 ========== */
+			@media screen and (max-width: 768px) {
+				.nav {
+					gap: 20px;
+					padding: 12px 10px;
+				}
+				.nav li a {
+					font-size: 15px;
+					padding: 6px 12px;
+				}
+				.div {
+					font-size: 20px;
+					padding: 25px 15px 15px;
+					letter-spacing: 2px;
+				}
+				#box {
+					margin: 20px 15px;
+					padding: 25px 20px;
+					font-size: 15px;
+					line-height: 1.9;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+
+		<!-- 星星 & 泡泡装饰容器 -->
+		<div class="stars-container" id="starsContainer"></div>
+
+		<!-- 页面主体内容 -->
+		<div class="page-content">
+
+			<p class="div"><strong>欢迎来到我的设计小屋</strong></p>
+
+			<ul class="nav">
+				<li><a href="关于我.html">关于我</a></li>
+				<li><a href="精选作品.html">精选作品</a></li>
+				<li><a href="思考笔记.html">思考笔记</a></li>
+				<li><a href="联系我.html">联系我</a></li>
+			</ul>
+
+			<div id="box">
+				<p class="fade-in fade-in-delay-1">欢迎来到我的设计小屋。我是一名就读于视觉传达专业的在校学生，始终带着对设计的热忱，在视觉传达与交互体验设计的领域里不断探索前行。我以创意为笔触，以审美为内核，在平面构图里反复雕琢细节，在色彩搭配中用心构建情绪，在字体排版间传递节奏，在视觉表达中探寻生活与设计的深层共鸣。</p>
+
+				<p class="fade-in fade-in-delay-2">我始终相信，设计从来都不是冰冷的规则堆砌，而是有温度、有情绪的表达语言。我喜欢用利落的线条构建画面秩序，用治愈的色彩传递温柔情绪，用层次分明的排版讲述完整故事，用藏在细节里的巧思打动人心。从课堂上的课程作业，到课后的个人创作；从海报、书籍排版这类传统平面设计，到结合新媒体场景的交互视觉作品，我始终保持着对设计的好奇心与热情，不断打磨自己的审美能力，练习软件操作技能，也在一次次的试错与调整中，探索更多元、更适配的设计表达风格。</p>
+
+				<p class="fade-in fade-in-delay-3">在这个小屋里，你可以看到我的精选设计作品，每一份作品都记录着我从构思草图、反复修改到最终落地的全过程。</p>
+			</div>
+
+			<footer class="top">
+				2025张淑玉 &nbsp;|&nbsp; 视觉传达交互设计 &nbsp;|&nbsp; 山东文化艺术职业学院 &nbsp;·&nbsp; 作品集个人简介 &nbsp;|&nbsp; 保持创造，持续迭代<br/>
+				@2026个人作品集
+			</footer>
+
+		</div>
+
+		<script>
+			// ========== 动画②：动态生成星星和泡泡 ==========
+			(function () {
+				var container = document.getElementById('starsContainer');
+				var starChars = ['✦', '✧', '⋆', '★', '☆', '✶', '✷'];
+				var bubbleColors = [
+					'rgba(255,182,193,0.35)',
+					'rgba(255,192,203,0.3)',
+					'rgba(255,160,180,0.25)',
+					'rgba(255,218,233,0.4)',
+					'rgba(255,140,170,0.2)'
+				];
+
+				// 生成星星
+				for (var i = 0; i < 18; i++) {
+					var star = document.createElement('span');
+					star.className = 'star';
+					star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+					star.style.left = Math.random() * 100 + '%';
+					star.style.top = Math.random() * 100 + '%';
+					star.style.fontSize = (12 + Math.random() * 16) + 'px';
+					star.style.color = 'rgba(255,150,180,' + (0.4 + Math.random() * 0.4) + ')';
+					star.style.animationDuration = (3 + Math.random() * 4) + 's';
+					star.style.animationDelay = (Math.random() * 5) + 's';
+					container.appendChild(star);
+				}
+
+				// 生成泡泡
+				for (var j = 0; j < 12; j++) {
+					var bubble = document.createElement('div');
+					bubble.className = 'bubble';
+					var size = 10 + Math.random() * 30;
+					bubble.style.width = size + 'px';
+					bubble.style.height = size + 'px';
+					bubble.style.left = Math.random() * 100 + '%';
+					bubble.style.top = Math.random() * 100 + '%';
+					bubble.style.backgroundColor = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+					bubble.style.animationDuration = (4 + Math.random() * 5) + 's';
+					bubble.style.animationDelay = (Math.random() * 6) + 's';
+					container.appendChild(bubble);
+				}
+			})();
+		</script>
+
+	</body>
+</html>

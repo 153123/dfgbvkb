@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta charset="utf-8">
+		<title>思考笔记</title>
+		<style>
+			/* ========== 基础重置 ========== */
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				background-image: url("img/背景图.jpg");
+				background-repeat: no-repeat;
+				background-size: cover;
+				background-attachment: fixed;
+				min-height: 100vh;
+				font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+				color: #5a3e36;
+				overflow-x: hidden;
+				padding-bottom: 60px;
+			}
+
+			/* ========== 页面标题 ========== */
+			.page-title {
+				text-align: center;
+				color: hotpink;
+				font-size: 28px;
+				padding: 50px 20px 10px;
+				letter-spacing: 6px;
+				text-shadow: 1px 1px 3px rgba(255, 182, 193, 0.6);
+			}
+
+			/* ========== 导航栏 ========== */
+			.nav {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				gap: 50px;
+				padding: 18px 20px 30px;
+				list-style: none;
+				flex-wrap: wrap;
+			}
+
+			.nav li a {
+				text-decoration: none;
+				color: #c0607e;
+				font-size: 17px;
+				font-weight: 600;
+				padding: 8px 16px;
+				border-radius: 20px;
+				transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+				position: relative;
+			}
+
+			.nav li a:hover {
+				transform: translateY(-5px);
+				color: #fff;
+				background: linear-gradient(135deg, #ff6b9d, #ff9a9e);
+				box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+			}
+
+			/* ========== 笔记内容区：分栏规整排版 ========== */
+			.notes-wrap {
+				max-width: 820px;
+				margin: 0 auto;
+				padding: 0 50px;
+			}
+
+			/* ========== 笔记卡片 ========== */
+			.note-card {
+				position: relative;
+				background-color: rgba(255, 245, 248, 0.78);
+				border-radius: 20px;
+				padding: 40px 44px 36px;
+				margin-bottom: 44px;
+				box-shadow: 0 3px 14px rgba(255, 160, 180, 0.15);
+				transition: all 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+				/* 初始状态：不可见，等待滚动触发 */
+				opacity: 0;
+				transform: translateY(35px);
+				overflow: hidden;
+			}
+
+			/* 动画②：滚动到可视区域缓缓淡入浮现 */
+			.note-card.visible {
+				animation: fadeSlideIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+			}
+
+			@keyframes fadeSlideIn {
+				from {
+					opacity: 0;
+					transform: translateY(35px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			/* 动画③：hover 侧边出现细色标点缀 */
+			.note-card::before {
+				content: '';
+				position: absolute;
+				left: 0;
+				top: 20px;
+				bottom: 20px;
+				width: 4px;
+				border-radius: 0 4px 4px 0;
+				background: linear-gradient(180deg, #ff9a9e, #fecfef, #ffb6c1);
+				transform: scaleY(0);
+				transform-origin: top;
+				transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+				opacity: 0;
+			}
+
+			.note-card:hover::before {
+				transform: scaleY(1);
+				opacity: 1;
+			}
+
+			.note-card:hover {
+				box-shadow: 0 8px 28px rgba(255, 140, 170, 0.25);
+				transform: translateY(-3px);
+			}
+
+			/* 笔记标题 */
+			.note-title {
+				color: #c0607e;
+				font-size: 20px;
+				margin-bottom: 20px;
+				padding-left: 18px;
+				border-left: 4px solid rgba(255, 150, 180, 0.5);
+				line-height: 1.5;
+				letter-spacing: 1px;
+				font-weight: 600;
+			}
+
+			/* 笔记正文 */
+			.note-text {
+				line-height: 2.1;
+				color: #555;
+				text-indent: 2em;
+				margin-bottom: 16px;
+				font-size: 15.5px;
+			}
+
+			.note-text:last-child {
+				margin-bottom: 0;
+			}
+
+			/* ========== 页脚 ========== */
+			.top {
+				text-align: center;
+				padding: 40px 20px 30px;
+				color: #c0607e;
+				font-size: 13px;
+				letter-spacing: 1px;
+				line-height: 1.8;
+			}
+
+			/* ========== 星星 & 泡泡浮动装饰 ========== */
+			.stars-container {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+				z-index: 0;
+				overflow: hidden;
+			}
+
+			@keyframes floatStar {
+				0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+				25%      { transform: translateY(-18px) rotate(10deg); opacity: 1; }
+				50%      { transform: translateY(-8px) rotate(-5deg); opacity: 0.8; }
+				75%      { transform: translateY(-22px) rotate(8deg); opacity: 1; }
+			}
+
+			@keyframes floatBubble {
+				0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+				30%      { transform: translateY(-25px) scale(1.05); opacity: 0.7; }
+				60%      { transform: translateY(-10px) scale(0.95); opacity: 0.6; }
+				80%      { transform: translateY(-30px) scale(1.02); opacity: 0.7; }
+			}
+
+			.star {
+				position: absolute;
+				font-size: 18px;
+				animation: floatStar ease-in-out infinite;
+				pointer-events: none;
+			}
+
+			.bubble {
+				position: absolute;
+				border-radius: 50%;
+				animation: floatBubble ease-in-out infinite;
+				pointer-events: none;
+			}
+
+			/* ========== 页面内容层级 ========== */
+			.page-content {
+				position: relative;
+				z-index: 1;
+			}
+
+			/* ========== 响应式 ========== */
+			@media screen and (max-width: 768px) {
+				.page-title {
+					font-size: 22px;
+					padding: 30px 15px 10px;
+					letter-spacing: 3px;
+				}
+				.nav {
+					gap: 18px;
+					padding: 12px 10px 20px;
+				}
+				.nav li a {
+					font-size: 14px;
+					padding: 6px 12px;
+				}
+				.notes-wrap {
+					padding: 0 20px;
+				}
+				.note-card {
+					padding: 28px 24px 26px;
+					margin-bottom: 30px;
+					border-radius: 16px;
+				}
+				.note-title {
+					font-size: 17px;
+					padding-left: 14px;
+				}
+				.note-text {
+					font-size: 14.5px;
+					line-height: 2;
+				}
+			}
+		</style>
+	</head>
+	<body>
+
+		<!-- 星星 & 泡泡装饰容器 -->
+		<div class="stars-container" id="starsContainer"></div>
+
+		<!-- 页面主体内容 -->
+		<div class="page-content">
+
+			<p class="page-title"><strong>思考笔记</strong></p>
+
+			<ul class="nav">
+				<li><a href="关于我.html">关于我</a></li>
+				<li><a href="精选作品.html">精选作品</a></li>
+				<li><a href="思考笔记.html">思考笔记</a></li>
+				<li><a href="联系我.html">联系我</a></li>
+			</ul>
+
+			<div class="notes-wrap">
+
+				<!-- 笔记一：《一一》电影主题版式设计 -->
+				<div class="note-card">
+					<h2 class="note-title">思考笔记：《一一》电影主题版式设计</h2>
+					<p class="note-text">
+						本跨页版式设计以杨德昌导演的电影《一一》为主题，选取主角"洋洋"的叙事线索作为核心，围绕"观看与成长"的主题进行视觉重构。
+					</p>
+					<p class="note-text">
+						色彩上，提取影片中标志性的暖黄与低饱和米棕色调，既呼应了洋洋的黄色上衣这一视觉符号，也还原了影片沉静克制的影像质感；版面结构上，以电影分镜截图与独白文本穿插排布，通过左右分栏、大小对比的方式，营造出电影叙事般的节奏。
+					</p>
+					<p class="note-text">
+						设计中特别强化了"镜像"与"镜头"意象的呼应：用车窗、镜面反射的画面，搭配洋洋手持相机的特写，串联起影片中"你看不到的，我拍给你看"的核心表达；文字部分则选取了天台独白、车内对话等关键台词，配合版面留白，让图文关系既清晰又有呼吸感，传递出对成长、记忆与个体观看的理解。
+					</p>
+					<p class="note-text">
+						整体版式没有过度修饰，而是以简洁的分栏与色彩对比，还原了影片安静却有力量的氛围，也通过再设计，表达了我对这部作品中"日常与永恒"的解读。
+					</p>
+				</div>
+
+				<!-- 笔记二：《济宁》国风城市海报 -->
+				<div class="note-card">
+					<h2 class="note-title">思考笔记：《济宁》国风城市海报</h2>
+					<p class="note-text">
+						本次海报设计以济宁"孔孟之乡、泉城古寺"的文化特质为灵感，将传统国风美学与城市文化符号融合。设计以水墨书法字体"济宁"为视觉核心，结合古寺大雄宝殿的建筑实景，通过撕裂纸张的拼接效果，打造虚实结合的层次感。
+					</p>
+					<p class="note-text">
+						色彩上采用暖调国风配色，还原古建的朱红、金箔与青蓝，搭配米白背景烘托禅意氛围；文案以"孔孟之乡，宝相古寺藏禅光"点题，搭配国风短句传递古寺的宁静意境，整体风格既体现了济南的文化底蕴，也展现了传统美学与现代设计的融合。
+					</p>
+				</div>
+
+			</div>
+
+			<footer class="top">
+				2025张淑玉 &nbsp;|&nbsp; 视觉传达交互设计 &nbsp;|&nbsp; 山东文化艺术职业学院 &nbsp;·&nbsp; 作品集个人简介 &nbsp;|&nbsp; 保持创造，持续迭代<br/>
+				@2026个人作品集
+			</footer>
+
+		</div>
+
+		<script>
+			// ========== 动画②：Intersection Observer 滚动淡入 ==========
+			(function () {
+				var cards = document.querySelectorAll('.note-card');
+				if ('IntersectionObserver' in window) {
+					var observer = new IntersectionObserver(function (entries) {
+						entries.forEach(function (entry) {
+							if (entry.isIntersecting) {
+								entry.target.classList.add('visible');
+								observer.unobserve(entry.target);
+							}
+						});
+					}, {
+						threshold: 0.15,
+						rootMargin: '0px 0px -40px 0px'
+					});
+					cards.forEach(function (card) {
+						observer.observe(card);
+					});
+				} else {
+					// 降级：直接显示
+					cards.forEach(function (card) {
+						card.style.opacity = '1';
+						card.style.transform = 'none';
+					});
+				}
+			})();
+
+			// ========== 动态生成星星和泡泡 ==========
+			(function () {
+				var container = document.getElementById('starsContainer');
+				var starChars = ['✦', '✧', '⋆', '★', '☆', '✶', '✷'];
+				var bubbleColors = [
+					'rgba(255,182,193,0.35)',
+					'rgba(255,192,203,0.3)',
+					'rgba(255,160,180,0.25)',
+					'rgba(255,218,233,0.4)',
+					'rgba(255,140,170,0.2)'
+				];
+
+				for (var i = 0; i < 18; i++) {
+					var star = document.createElement('span');
+					star.className = 'star';
+					star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+					star.style.left = Math.random() * 100 + '%';
+					star.style.top = Math.random() * 100 + '%';
+					star.style.fontSize = (12 + Math.random() * 16) + 'px';
+					star.style.color = 'rgba(255,150,180,' + (0.4 + Math.random() * 0.4) + ')';
+					star.style.animationDuration = (3 + Math.random() * 4) + 's';
+					star.style.animationDelay = (Math.random() * 5) + 's';
+					container.appendChild(star);
+				}
+
+				for (var j = 0; j < 12; j++) {
+					var bubble = document.createElement('div');
+					bubble.className = 'bubble';
+					var size = 10 + Math.random() * 30;
+					bubble.style.width = size + 'px';
+					bubble.style.height = size + 'px';
+					bubble.style.left = Math.random() * 100 + '%';
+					bubble.style.top = Math.random() * 100 + '%';
+					bubble.style.backgroundColor = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+					bubble.style.animationDuration = (4 + Math.random() * 5) + 's';
+					bubble.style.animationDelay = (Math.random() * 6) + 's';
+					container.appendChild(bubble);
+				}
+			})();
+		</script>
+
+	</body>
+</html>
